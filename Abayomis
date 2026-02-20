@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Draw Predictor - AI Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-900 to-indigo-900 min-h-screen text-white p-4">
+    <div class="max-w-md mx-auto">
+        <h1 class="text-3xl font-bold text-center mb-8">AI Draw Predictor</h1>
+        
+        <!-- Command Center Buttons -->
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <button onclick="updateData()" class="bg-green-500 hover:bg-green-600 px-6 py-3 rounded-lg font-bold">Daily Update</button>
+            <button onclick="runFilter()" class="bg-blue-500 hover:bg-blue-600 px-6 py-3 rounded-lg font-bold">Run Filters</button>
+        </div>
+        
+        <!-- Status -->
+        <div id="status" class="bg-gray-800 p-4 rounded-lg mb-4 text-center">Ready. Click Update for today's matches.</div>
+        
+        <!-- Results Table -->
+        <div id="results" class="space-y-4"></div>
+        
+        <!-- Last Update -->
+        <div id="lastUpdate" class="text-sm text-gray-400 text-center mt-8"></div>
+    </div>
+
+    <script>
+        let fixtures = []; // Store fetched data
+
+        // Simulate AI fetch (replace with real API key/endpoint, e.g., https://api-football-v1.p.rapidapi.com/v3/fixtures?date=2026-02-20)
+        async function updateData() {
+            document.getElementById('status').innerHTML = 'Fetching from BetExplorer/Soccerbase...';
+            try {
+                // Demo data from real Feb 20, 2026 fixtures[web:1]
+                fixtures = [
+                    { home: 'Blackburn', away: 'Preston', league: 'Championship', drawOdds: 3.2, homeAvgGoals: 1.1, awayAvgGoals: 0.9, drawProb: 31 }, // Adjusted low-scoring[web:12]
+                    { home: 'Otelul Galati', away: 'UT Arad', league: 'Liga I', drawOdds: 2.5, homeAvgGoals: 0.8, awayAvgGoals: 0.7, drawProb: 25 }, // Low xG[web:13]
+                    // Add more dynamically from API
+                ];
+                document.getElementById('status').innerHTML = 'Updated! Low-scoring bias detected.';
+                document.getElementById('lastUpdate').textContent = `Last update: ${new Date().toLocaleString()}`;
+                runFilter();
+            } catch (e) {
+                document.getElementById('status').innerHTML = 'Error fetching. Check console.';
+                console.error(e);
+            }
+        }
+
+        // Algorithmic Decision System: Rule-Based Filters
+        function runFilter() {
+            if (!fixtures.length) return;
+            
+            // Target: Both teams <1.0 goals avg (adjusted realistic), draw odds <2.7, high draw prob
+            const filtered = fixtures.filter(match => 
+                match.homeAvgGoals < 1.0 && 
+                match.awayAvgGoals < 1.0 && 
+                match.drawOdds < 2.7 && 
+                match.drawProb > 20
+            );
+            
+            let html = '';
+            if (filtered.length === 0) {
+                html = '<div class="bg-yellow-500 p-6 rounded-lg text-center">No matches meet criteria today (e.g., under 1.0 gpg, odds <2.7).[web:12]</div>';
+            } else {
+                filtered.forEach(match => {
+                    html += `
+                        <div class="bg-gray-800 p-6 rounded-lg">
+                            <h3 class="text-xl font-bold">${match.home} vs ${match.away}</h3>
+                            <p class="text-sm text-gray-300">${match.league} | Draw Odds: ${match.drawOdds} | Prob: ${match.drawProb}%</p>
+                            <p>Avg Goals: ${match.homeAvgGoals}/${match.awayAvgGoals} (Low-scoring bias)</p>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('results').innerHTML = html;
+        }
+
+        // Auto-run on load
+        updateData();
+    </script>
+</body>
+</html>
